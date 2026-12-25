@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monologue</title>
+  <!-- Tailwind CSS for responsive layout and dark obsidian design tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard Variable font for crisp Korean and Latin typography -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0f0f12',
+            surface: '#17171c',
+            hairline: '#24242b',
+            plum: {
+              DEFAULT: '#8e6da1',
+              hover: '#9e7eb1',
+              soft: 'rgba(142, 109, 161, 0.14)',
+              border: 'rgba(142, 109, 161, 0.35)'
+            },
+            ink: {
+              primary: '#ececf0',
+              secondary: '#858591',
+              muted: '#585863'
+            }
+          },
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Core obsidian dark canvas styling */
+    body {
+      background-color: #0f0f12;
+      color: #ececf0;
+      -webkit-font-smoothing: antialiased;
+      color-scheme: dark;
+    }
+
+    /* Hide scrollbar on horizontal category tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Enforce strict single-line title truncation */
+    .title-single-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Custom subtle checkbox appearance */
+    .monologue-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid #383844;
+      background-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+      flex-shrink: 0;
+    }
+
+    .monologue-checkbox:hover {
+      border-color: #8e6da1;
+    }
+
+    .monologue-checkbox:checked {
+      background-color: #8e6da1;
+      border-color: #8e6da1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.2L6.5 11.2L12.5 4.8' stroke='%230f0f12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 13px 13px;
+    }
+
+    .monologue-checkbox:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col selection:bg-plum/30 selection:text-ink-primary">
+
+  <!-- Centered single-column container -->
+  <div class="w-full max-w-[640px] mx-auto px-5 py-14 sm:py-20 flex-1 flex flex-col">
+
+    <!-- Minimal header -->
+    <header class="mb-9 flex items-baseline justify-between gap-4">
+      <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink-primary">
+        Monologue
+      </h1>
+      <span id="totalCount" class="text-xs text-ink-secondary tabular-nums">
+        0
+      </span>
+    </header>
+
+    <!-- Single-line add form with stretched input directly beside '+' -->
+    <form id="addForm" class="mb-8 flex items-center gap-2">
+      <input
+        id="titleInput"
+        type="text"
+        required
+        placeholder="제목 입력"
+        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-surface border border-hairline text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-plum focus:ring-1 focus:ring-plum/40 transition-all"
+      />
+      <button
+        type="submit"
+        aria-label="항목 추가"
+        class="w-10 h-10 flex items-center justify-center rounded-xl bg-plum hover:bg-plum-hover text-obsidian font-semibold text-lg leading-none transition-colors active:scale-95 shrink-0"
+      >
+        +
+      </button>
+    </form>
+
+    <!-- Category filter tabs (no status filter tabs) -->
+    <div class="flex flex-col gap-2.5 pb-4 border-b border-hairline mb-1">
+      <nav aria-label="카테고리 필터" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-category="전체" class="cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">전체</button>
+        <button type="button" data-category="책" class="cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">책</button>
+        <button type="button" data-category="웹툰" class="cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">웹툰</button>
+        <button type="button" data-category="애니메이션" class="cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">애니메이션</button>
+        <button type="button" data-category="드라마" class="cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">드라마</button>
+        <button type="button" data-category="영화" class="cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0">영화</button>
+      </nav>
+
+      <!-- Sub-genre tabs shown only when 웹툰 is selected -->
+      <nav id="webtoonGenreNav" aria-label="웹툰 구분 필터" class="hidden items-center gap-1 overflow-x-auto no-scrollbar pl-0.5">
+        <button type="button" data-genre="전체" class="genre-tab px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors shrink-0">전체</button>
+        <button type="button" data-genre="일반" class="genre-tab px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors shrink-0">일반</button>
+        <button type="button" data-genre="BL" class="genre-tab px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors shrink-0">BL</button>
+      </nav>
+    </div>
+
+    <!-- Single-line entry list -->
+    <main class="flex-1">
+      <ul id="itemList" class="divide-y divide-hairline/70">
+        <!-- Populated by render() -->
+      </ul>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="hidden py-20 text-center text-xs text-ink-muted tracking-wide">
+        표시할 제목이 없습니다.
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Subtle notification toast -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 px-3.5 py-2 rounded-full bg-surface border border-hairline text-ink-primary text-xs opacity-0 translate-y-2 transition-all duration-200 shadow-lg shadow-black/40"
+  ></div>
+
+  <script>
+    const STORAGE_KEY = 'monologue_items_v1';
+
+    // Default sample entries when localStorage is empty
+    const DEFAULT_ITEMS = [
+      { id: 'm-1', title: '페터 카멘친트', category: '책', genre: '', checked: false },
+      { id: 'm-2', title: '솔라이클립스', category: '웹툰', genre: 'BL', checked: true },
+      { id: 'm-3', title: '히카루가 죽은 여름', category: '애니메이션', genre: '', checked: false },
+      { id: 'm-4', title: '시멘틱에러', category: '드라마', genre: '', checked: true },
+      { id: 'm-5', title: '패스트 라이브즈', category: '영화', genre: '', checked: false },
+      { id: 'm-6', title: '이방인', category: '책', genre: '', checked: false }
+    ];
+
+    const WEBTOON_GENRES = ['일반', 'BL'];
+
+    let items = [];
+    let activeCategory = '전체';
+    let activeWebtoonGenre = '전체';
+    let toastTimer = null;
+
+    const addForm = document.getElementById('addForm');
+    const titleInput = document.getElementById('titleInput');
+    const itemList = document.getElementById('itemList');
+    const emptyState = document.getElementById('emptyState');
+    const totalCount = document.getElementById('totalCount');
+    const catTabs = document.querySelectorAll('.cat-tab');
+    const webtoonGenreNav = document.getElementById('webtoonGenreNav');
+    const genreTabs = document.querySelectorAll('.genre-tab');
+    const toastEl = document.getElementById('toast');
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          items = DEFAULT_ITEMS.map(item => ({ ...item }));
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          items = DEFAULT_ITEMS.map(item => ({ ...item }));
+          return;
+        }
+        items = parsed.map((entry, idx) => {
+          let category = entry.category === '애니' ? '애니메이션' : entry.category;
+          if (!['책', '웹툰', '애니메이션', '드라마', '영화'].includes(category)) {
+            category = '책';
+          }
+          const normalizedGenre = category === '웹툰' && WEBTOON_GENRES.includes(entry.genre)
+            ? entry.genre
+            : (category === '웹툰' ? '일반' : '');
+          return {
+            id: typeof entry.id === 'string' && entry.id ? entry.id : `m-${Date.now()}-${idx}`,
+            title: String(entry.title || '').trim(),
+            category,
+            genre: normalizedGenre,
+            checked: Boolean(entry.checked)
+          };
+        }).filter(entry => entry.title.length > 0);
+        if (parsed.some(entry => entry && entry.category === '애니')) {
+          saveItems();
+        }
+      } catch (error) {
+        console.error('Failed to load items from localStorage:', error);
+        items = DEFAULT_ITEMS.map(item => ({ ...item }));
+      }
+    }
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (error) {
+        console.error('Failed to save items to localStorage:', error);
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      if (!toastEl) return;
+      toastEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-2');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+        toastEl.classList.add('opacity-0', 'translate-y-2');
+      }, 1800);
+    }
+
+    function updateTabStyles() {
+      catTabs.forEach(tab => {
+        const isActive = tab.dataset.category === activeCategory;
+        tab.className = isActive
+          ? 'cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0 bg-plum-soft text-plum border border-plum-border'
+          : 'cat-tab px-3 py-1.5 rounded-full text-xs font-medium transition-colors shrink-0 text-ink-secondary hover:text-ink-primary hover:bg-surface border border-transparent';
+      });
+
+      const isWebtoon = activeCategory === '웹툰';
+      webtoonGenreNav.classList.toggle('hidden', !isWebtoon);
+      webtoonGenreNav.classList.toggle('flex', isWebtoon);
+
+      genreTabs.forEach(tab => {
+        const isActive = tab.dataset.genre === activeWebtoonGenre;
+        tab.className = isActive
+          ? 'genre-tab px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors shrink-0 bg-surface text-ink-primary border border-hairline'
+          : 'genre-tab px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors shrink-0 text-ink-muted hover:text-ink-secondary border border-transparent';
+      });
+    }
+
+    function render() {
+      updateTabStyles();
+
+      const filtered = items.filter(item => {
+        if (activeCategory !== '전체' && item.category !== activeCategory) return false;
+        if (activeCategory === '웹툰' && activeWebtoonGenre !== '전체') {
+          return item.genre === activeWebtoonGenre;
+        }
+        return true;
+      });
+
+      totalCount.textContent = `${filtered.length}`;
+
+      if (filtered.length === 0) {
+        itemList.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      itemList.innerHTML = filtered.map(item => {
+        const checkedAttr = item.checked ? 'checked' : '';
+        const titleClasses = item.checked
+          ? 'text-ink-secondary'
+          : 'text-ink-primary';
+
+        return `
+          <li class="group flex items-center gap-3 py-3.5 px-2 rounded-lg hover:bg-surface transition-colors">
+            <input
+              type="checkbox"
+              data-action="toggle"
+              data-id="${escapeHTML(item.id)}"
+              aria-label="${escapeHTML(item.title)} 완료 여부"
+              class="monologue-checkbox"
+              ${checkedAttr}
+            />
+            <span class="flex-1 min-w-0 text-[15px] leading-none title-single-line transition-colors ${titleClasses}">
+              ${escapeHTML(item.title)}
+            </span>
+            <button
+              type="button"
+              data-action="delete"
+              data-id="${escapeHTML(item.id)}"
+              title="삭제"
+              aria-label="삭제"
+              class="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-md text-ink-muted hover:text-plum hover:bg-plum-soft transition-all shrink-0"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    addForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const category = activeCategory === '전체' ? '책' : activeCategory;
+      const genre = category === '웹툰'
+        ? (activeWebtoonGenre === '전체' ? '일반' : activeWebtoonGenre)
+        : '';
+
+      items.unshift({
+        id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        title,
+        category,
+        genre,
+        checked: false
+      });
+
+      saveItems();
+      titleInput.value = '';
+      render();
+      showToast('추가되었습니다');
+    });
+
+    catTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeCategory = tab.dataset.category;
+        if (activeCategory !== '웹툰') {
+          activeWebtoonGenre = '전체';
+        }
+        render();
+      });
+    });
+
+    genreTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeWebtoonGenre = tab.dataset.genre;
+        render();
+      });
+    });
+
+    itemList.addEventListener('change', (event) => {
+      const checkbox = event.target.closest('input[data-action="toggle"]');
+      if (!checkbox) return;
+      const id = checkbox.dataset.id;
+      const target = items.find(item => item.id === id);
+      if (!target) return;
+
+      target.checked = checkbox.checked;
+      saveItems();
+      render();
+    });
+
+    itemList.addEventListener('click', (event) => {
+      const deleteBtn = event.target.closest('button[data-action="delete"]');
+      if (!deleteBtn) return;
+      const id = deleteBtn.dataset.id;
+
+      items = items.filter(item => item.id !== id);
+      saveItems();
+      render();
+      showToast('삭제되었습니다');
+    });
+
+    loadItems();
+    render();
+  </script>
+</body>
+</html>
